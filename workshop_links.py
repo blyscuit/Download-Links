@@ -275,18 +275,23 @@ def main() -> None:
     for index, url in enumerate(links, start=1):
         print(f"{index}. {url}")
 
+    # Use the workshop filename as the output folder name.
+    output_dir = args.file.parent / f"{args.file.stem}_"
+    
     if args.download:
         if not links:
             print("\nNo links to download.")
-            return
+        else:
+            print(f"\nDownloading files to: {output_dir}")
+            download_all_files(links, output_dir)
 
-        print(f"\nDownloading files to: {args.output}")
-        download_all_files(links, args.output)
-    else:
-        print(
-            "\nDownload disabled. Use --download to download the files."
-        )
+    # Move the original workshop file into the output folder.
+    output_dir.mkdir(parents=True, exist_ok=True)
+    destination = output_dir / args.file.name
 
+    if args.file.resolve() != destination.resolve():
+        args.file.replace(destination)
+        print(f"\nMoved workshop file to: {destination.resolve()}")
 
 if __name__ == "__main__":
     main()
